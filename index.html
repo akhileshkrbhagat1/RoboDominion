@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Robo Dominion Live</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+      /* Scorebar stays fixed height at top; VDO feed fills remaining space */
+      .broadcast-stage {
+        display: flex;
+        flex-direction: column;
+      }
+      .broadcast-score {
+        position: relative;
+        top: auto;
+        left: auto;
+        transform: none;
+        width: 100%;
+        max-width: 100%;
+        flex-shrink: 0;
+        border-bottom: 1px solid rgba(224,238,255,0.12);
+      }
+      .vdo-feed-fullscreen {
+        flex: 1 1 0;
+        min-height: 0;
+        position: relative;
+        background: #000;
+      }
+      .vdo-feed-fullscreen iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+      /* Bot/impact overlays stay on top of the feed */
+      .bot-overlay,
+      .impact-overlay {
+        position: absolute;
+        z-index: 3;
+      }
+    </style>
+  </head>
+  <body data-page="user">
+    <main class="broadcast-shell">
+      <section id="transitionScreen" class="transition-screen is-visible" aria-label="Transition screen">
+        <video id="transitionVideo" autoplay muted loop playsinline preload="auto">
+          <source src="assets/robo-dominion-transition.mp4" type="video/mp4">
+        </video>
+        <div class="transition-shade"></div>
+        <div class="transition-title">
+          <p>Robotics Competition Broadcast</p>
+          <h1>ROBO DOMINION</h1>
+          <span id="transitionMessage">Match system ready</span>
+        </div>
+      </section>
+
+      <section class="broadcast-stage" aria-label="Live match broadcast">
+        
+        <header class="broadcast-score">
+          <section class="broadcast-team red-ui">
+            <span>Team A</span>
+            <h2 id="redNameDisplay">Crimson Circuit</h2>
+          </section>
+          <section class="broadcast-center">
+            <div class="round-label">Round <span id="roundNumber">1</span> / 3</div>
+            <strong id="timerText">05:00</strong>
+            <span id="matchState">Ready</span>
+            <p id="winnerBanner">Awaiting start</p>
+          </section>
+          <section class="broadcast-team blue-ui">
+            <span>Team B</span>
+            <h2 id="blueNameDisplay">Azure Alloy</h2>
+          </section>
+        </header>
+
+        <div class="vdo-feed-fullscreen">
+          <iframe
+            src="https://vdo.ninja/?view=8Ah5uFv&codec=h264&autoplay=1&muted=0&cleanoutput=1"
+            allow="camera;microphone;autoplay;fullscreen;picture-in-picture;display-capture"
+            allowfullscreen
+            title="VDO.ninja live feed"
+          ></iframe>
+        </div>
+
+        <aside class="bot-overlay red-overlay" aria-label="Red team bot health">
+          <div class="overlay-head">
+            <strong id="redAvgHealth">100%</strong>
+            <span id="redTowerState">Tower guarded</span>
+          </div>
+          <div id="redMiniBots" class="mini-bot-list"></div>
+          <div id="redMiniTower" class="mini-tower"></div>
+        </aside>
+
+        <aside class="bot-overlay blue-overlay" aria-label="Blue team bot health">
+          <div class="overlay-head">
+            <span id="blueTowerState">Tower guarded</span>
+            <strong id="blueAvgHealth">100%</strong>
+          </div>
+          <div id="blueMiniBots" class="mini-bot-list"></div>
+          <div id="blueMiniTower" class="mini-tower"></div>
+        </aside>
+
+        <aside class="impact-overlay" aria-label="Impact feed">
+          <span>Impact Feed</span>
+          <strong id="lastHit">No hits yet</strong>
+          <ul id="hitFeed"></ul>
+        </aside>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

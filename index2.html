@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robo Dominion USB Control</title>
+  <style>
+    :root{
+      --bg:#08111f;
+      --card:#101d30;
+      --card2:#14243a;
+      --line:rgba(255,255,255,.08);
+      --text:#ecf4ff;
+      --muted:#9db2cc;
+      --blue:#3ea6ff;
+      --red:#ff5a6d;
+      --green:#39d98a;
+      --gold:#ffd76a;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial,sans-serif;
+      background:radial-gradient(circle at top,#14284a 0%,var(--bg) 55%);
+      color:var(--text);
+      padding:18px;
+    }
+    .wrap{max-width:1200px;margin:0 auto}
+    h1{margin:0 0 16px;font-size:32px}
+    .topbar,.card,.statusbox{
+      background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+      border:1px solid var(--line);
+      border-radius:18px;
+      box-shadow:0 16px 40px rgba(0,0,0,.22);
+    }
+    .topbar{
+      padding:14px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:14px;
+    }
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    button,input,select{
+      border:0;
+      border-radius:12px;
+      padding:12px 14px;
+      font-size:15px;
+      outline:none;
+    }
+    button{
+      cursor:pointer;
+      font-weight:700;
+      background:#22344d;
+      color:var(--text);
+    }
+    button.primary{background:linear-gradient(135deg,#2d9cff,#63d8ff);color:#00121e}
+    button.red{background:linear-gradient(135deg,#ff5d72,#ff8b6a)}
+    button.green{background:linear-gradient(135deg,#2ed17f,#67e59c);color:#001b10}
+    input,select{
+      background:var(--card2);
+      color:var(--text);
+      border:1px solid var(--line);
+      min-width:160px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:12px;
+      margin-bottom:12px;
+    }
+    .card{padding:16px}
+    .label{
+      color:var(--muted);
+      text-transform:uppercase;
+      font-size:12px;
+      letter-spacing:.12em;
+      margin-bottom:6px;
+    }
+    .value{
+      font-size:28px;
+      font-weight:800;
+      font-family:Arial,sans-serif;
+    }
+    .big{
+      font-size:48px;
+      font-weight:900;
+      font-family:Arial,sans-serif;
+    }
+    .two{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-bottom:12px;
+    }
+    .section{
+      margin-top:12px;
+      padding:16px;
+    }
+    .section h2{
+      margin:0 0 12px;
+      font-size:24px;
+    }
+    .bot-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:12px;
+    }
+    .bot{
+      padding:14px;
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:rgba(255,255,255,.03);
+    }
+    .bot h3{margin:0 0 8px}
+    .botline{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      color:var(--muted);
+      font-size:13px;
+      margin:5px 0;
+    }
+    .bar{
+      height:10px;
+      background:#1a2940;
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.06);
+      margin-top:8px;
+    }
+    .bar > div{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg,var(--green),#b7f36d);
+    }
+    .statusbox{
+      margin-top:12px;
+      padding:14px;
+    }
+    pre{
+      margin:0;
+      white-space:pre-wrap;
+      word-break:break-word;
+      font-size:13px;
+      line-height:1.45;
+    }
+    .muted{color:var(--muted)}
+    @media (max-width:900px){
+      .grid,.two,.bot-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Robo Dominion USB Control</h1>
+
+  <div class="topbar">
+    <div class="row">
+      <button class="primary" id="connectBtn">Connect USB</button>
+      <button id="disconnectBtn">Disconnect</button>
+      <button class="green" id="startBtn">Start Match</button>
+      <button class="red" id="stopBtn">Stop Match</button>
+      <button id="resetBtn">Reset Match</button>
+    </div>
+    <div class="muted" id="portState">Not connected</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label">Match State</div>
+      <div class="value" id="matchState">---</div>
+    </div>
+    <div class="card">
+      <div class="label">Time Left</div>
+      <div class="big" id="timeLeft">--:--</div>
+    </div>
+    <div class="card">
+      <div class="label">Serial</div>
+      <div class="value" id="serialState">OFFLINE</div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <div class="label">Red Score</div>
+      <div class="value" id="redScore">0</div>
+    </div>
+    <div class="card">
+      <div class="label">Blue Score</div>
+      <div class="value" id="blueScore">0</div>
+    </div>
+  </div>
+
+  <div class="card section">
+    <h2>Send Commands</h2>
+
+    <div class="row" style="margin-bottom:10px;">
+      <input id="secInput" type="number" min="1" value="300" placeholder="Seconds">
+      <button onclick="sendJson({type:'settime', sec:Number(secInput.value||300)})">Set Time</button>
+      <select id="teamScore">
+        <option value="red">Red</option>
+        <option value="blue">Blue</option>
+      </select>
+      <input id="scoreInput" type="number" min="0" value="0" placeholder="Score">
+      <button onclick="sendJson({type:'score', team:teamScore.value, value:Number(scoreInput.value||0)})">Set Score</button>
+    </div>
+
+    <div class="row" style="margin-bottom:10px;">
+      <select id="towerTeam">
+        <option value="red">Red Tower</option>
+        <option value="blue">Blue Tower</option>
+      </select>
+      <input id="towerHealth" type="number" min="0" value="1000" placeholder="Tower Health">
+      <button onclick="sendJson({type:'tower', team:towerTeam.value, health:Number(towerHealth.value||0)})">Set Tower</button>
+      <button onclick="sendJson({type:'status_request'})">Request Status</button>
+    </div>
+
+    <div class="row">
+      <select id="unitId">
+        <option value="red1">red1</option>
+        <option value="red2">red2</option>
+        <option value="blue1">blue1</option>
+        <option value="blue2">blue2</option>
+        <option value="redTower">redTower</option>
+        <option value="blueTower">blueTower</option>
+      </select>
+      <input id="unitHealth" type="number" min="0" value="100" placeholder="Health">
+      <input id="unitState" type="text" value="active" placeholder="State">
+      <button onclick="sendJson({type:'unit', unit:unitId.value, health:Number(unitHealth.value||0), state:unitState.value})">Set Unit</button>
+    </div>
+
+    <div class="row" style="margin-top:10px;">
+      <select id="hitFrom">
+        <option value="red1">red1</option>
+        <option value="red2">red2</option>
+        <option value="blue1">blue1</option>
+        <option value="blue2">blue2</option>
+      </select>
+      <select id="hitTo">
+        <option value="blue1">blue1</option>
+        <option value="blue2">blue2</option>
+        <option value="red1">red1</option>
+        <option value="red2">red2</option>
+        <option value="redTower">redTower</option>
+        <option value="blueTower">blueTower</option>
+      </select>
+      <input id="damageInput" type="number" min="1" value="25" placeholder="Damage">
+      <button onclick="sendJson({type:'hit', from:hitFrom.value, to:hitTo.value, damage:Number(damageInput.value||0)})">Send Hit</button>
+    </div>
+  </div>
+
+  <div class="card section">
+    <h2>Live Bot Health</h2>
+    <div id="botGrid" class="bot-grid"></div>
+  </div>
+
+  <div class="statusbox">
+    <div class="label">Raw Status JSON</div>
+    <pre id="jsonView">{}</pre>
+  </div>
+</div>
+
+<script>
+let port = null;
+let reader = null;
+let writer = null;
+let readBuffer = "";
+let currentStatus = {};
+
+const $ = id => document.getElementById(id);
+
+function fmt(sec) {
+  sec = Number(sec || 0);
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function botCard(u) {
+  const pct = u.maxHealth ? Math.max(0, Math.min(100, Math.round((u.health / u.maxHealth) * 100))) : 0;
+  return `
+    <div class="bot">
+      <h3>${u.id}</h3>
+      <div class="botline"><span>Team</span><strong>${u.team}</strong></div>
+      <div class="botline"><span>Role</span><strong>${u.role}</strong></div>
+      <div class="botline"><span>State</span><strong>${u.state}</strong></div>
+      <div class="botline"><span>Health</span><strong>${u.health}/${u.maxHealth}</strong></div>
+      <div class="botline"><span>Laser</span><strong>${u.laser ? 'ON' : 'OFF'}</strong></div>
+      <div class="bar"><div style="width:${pct}%"></div></div>
+    </div>
+  `;
+}
+
+function renderStatus(s) {
+  currentStatus = s || {};
+  $("serialState").textContent = s && s.ok ? "ONLINE" : (port ? "CONNECTED" : "OFFLINE");
+  $("matchState").textContent = s.matchRunning ? "RUNNING" : "STOPPED";
+  $("timeLeft").textContent = fmt(s.timeLeft);
+  $("redScore").textContent = s.teams?.red?.score ?? 0;
+  $("blueScore").textContent = s.teams?.blue?.score ?? 0;
+  $("jsonView").textContent = JSON.stringify(s, null, 2);
+
+  const units = s.units || [];
+  $("botGrid").innerHTML = units.map(botCard).join("");
+}
+
+async function connectUSB() {
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+
+    writer = port.writable.getWriter();
+
+    $("portState").textContent = "Connected";
+    $("serialState").textContent = "ONLINE";
+
+    readLoop();
+    requestStatus();
+  } catch (e) {
+    alert("USB connect failed: " + e.message);
+    port = null;
+  }
+}
+
+async function disconnectUSB() {
+  try {
+    if (writer) {
+      writer.releaseLock();
+      writer = null;
+    }
+    if (reader) {
+      await reader.cancel();
+      reader.releaseLock();
+      reader = null;
+    }
+    if (port) {
+      await port.close();
+      port = null;
+    }
+    $("portState").textContent = "Not connected";
+    $("serialState").textContent = "OFFLINE";
+  } catch (e) {
+    console.log(e);
+  }
+}
+
+async function writeLine(line) {
+  if (!writer) {
+    alert("Connect USB first");
+    return;
+  }
+  const data = new TextEncoder().encode(line + "\n");
+  await writer.write(data);
+}
+
+async function sendJson(obj) {
+  await writeLine(JSON.stringify(obj));
+}
+
+async function requestStatus() {
+  await sendJson({ type: "status_request" });
+}
+
+async function readLoop() {
+  while (port && port.readable) {
+    reader = port.readable.getReader();
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        if (value) {
+          readBuffer += new TextDecoder().decode(value);
+          let idx;
+          while ((idx = readBuffer.indexOf("\n")) >= 0) {
+            const line = readBuffer.slice(0, idx).trim();
+            readBuffer = readBuffer.slice(idx + 1);
+            if (!line) continue;
+
+            try {
+              const data = JSON.parse(line);
+              if (data.type === "status") renderStatus(data);
+            } catch (e) {
+              console.log("Serial line:", line);
+            }
+          }
+        }
+      }
+    } catch (e) {
+      console.log("Read error:", e);
+    } finally {
+      reader.releaseLock();
+    }
+  }
+}
+
+$("connectBtn").onclick = connectUSB;
+$("disconnectBtn").onclick = disconnectUSB;
+$("startBtn").onclick = () => sendJson({ type: "command", command: "MATCH_START" });
+$("stopBtn").onclick = () => sendJson({ type: "command", command: "MATCH_STOP" });
+$("resetBtn").onclick = () => sendJson({ type: "command", command: "MATCH_RESET" });
+
+// auto refresh if ESP prints status lines continuously
+setInterval(() => {
+  if (port) requestStatus();
+}, 1000);
+</script>
+</body>
+</html>

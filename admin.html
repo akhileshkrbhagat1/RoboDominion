@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Robo Dominion Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body data-page="admin">
+    <main class="admin-shell">
+      <section id="transitionScreen" class="transition-screen is-visible" aria-label="Transition screen">
+        <video id="transitionVideo" autoplay muted loop playsinline preload="auto">
+          <source src="assets/robo-dominion-transition.mp4" type="video/mp4">
+        </video>
+        <div class="transition-shade"></div>
+        <div class="transition-title">
+          <p>Robotics Competition Control</p>
+          <h1>ROBO DOMINION</h1>
+          <span id="transitionMessage">Match system ready</span>
+        </div>
+      </section>
+
+      <header class="admin-topbar">
+        <div>
+          <span>Control Room</span>
+          <h1>Robo Dominion Admin</h1>
+        </div>
+        <nav class="control-bar" aria-label="Admin controls">
+          <button id="startPauseBtn" class="primary-action" type="button">Start Match</button>
+          <button id="transitionBtn" type="button">Transition</button>
+          <button id="fullscreenBtn" type="button">Fullscreen</button>
+          <button id="espConnectBtn" type="button">Connect ESP USB</button>
+          <a class="button-link" href="index.html" target="_blank" rel="noreferrer">Open User Page</a>
+        </nav>
+      </header>
+
+      <section class="admin-scoreboard">
+        <section class="team-strip team-red" aria-label="Red team summary">
+          <div class="team-meta">
+            <span class="station">Team A</span>
+            <h2 id="redNameDisplay">Crimson Circuit</h2>
+          </div>
+          <div class="team-status">
+            <span id="redTowerState">Tower guarded</span>
+            <strong id="redAvgHealth">100%</strong>
+          </div>
+        </section>
+
+        <section class="match-core" aria-label="Match score and timer">
+          <div class="round-label">Round <span id="roundNumber">1</span> / 3</div>
+          <div class="score-pill">
+            <strong id="redScore">0</strong>
+            <div class="timer">
+              <span id="timerText">05:00</span>
+              <small id="matchState">Ready</small>
+            </div>
+            <strong id="blueScore">0</strong>
+          </div>
+          <div id="winnerBanner" class="winner-banner">Awaiting start</div>
+        </section>
+
+        <section class="team-strip team-blue" aria-label="Blue team summary">
+          <div class="team-status">
+            <span id="blueTowerState">Tower guarded</span>
+            <strong id="blueAvgHealth">100%</strong>
+          </div>
+          <div class="team-meta align-right">
+            <span class="station">Team B</span>
+            <h2 id="blueNameDisplay">Azure Alloy</h2>
+          </div>
+        </section>
+      </section>
+
+      <section class="admin-grid-page">
+        <section class="admin-card">
+          <div class="admin-head">
+            <div>
+              <span>USB Bridge & Broadcast</span>
+              <h2>ESP Control</h2>
+            </div>
+            <strong id="serialState">USB idle</strong>
+          </div>
+          <div class="admin-grid">
+            <label>USB baud rate
+              <input id="espBaudInput" type="number" min="9600" value="115200">
+            </label>
+            <label>Status stream
+              <input id="espPollLabel" type="text" value="500 ms from ESP serial" readonly>
+            </label>
+            <label>Feed 1 label
+              <input id="feedOneLabelInput" type="text" value="Arena Cam">
+            </label>
+            <label>Feed 2 label
+              <input id="feedTwoLabelInput" type="text" value="Driver Cam">
+            </label>
+            <label>Feed 1 URL or stream ID
+              <input id="feedOneInput" type="text" placeholder="https://vdo.ninja/?view=stream1">
+            </label>
+            <label>Feed 2 URL or stream ID
+              <input id="feedTwoInput" type="text" placeholder="stream2">
+            </label>
+          </div>
+          <div class="button-row">
+            <button id="applyFeedsBtn" type="button">Apply Feeds</button>
+            <button id="clearFeedsBtn" type="button">Clear Feeds</button>
+            <button id="syncEspBtn" type="button">Send Current Admin State to ESP</button>
+          </div>
+
+          <section class="admin-section">
+            <h3>Match Setup</h3>
+            <div class="admin-grid">
+              <label>Round
+                <input id="roundInput" type="number" min="1" max="9" value="1">
+              </label>
+              <label>Duration seconds
+                <input id="durationInput" type="number" min="30" max="3600" value="300">
+              </label>
+              <label>Red team
+                <input id="redNameInput" type="text" value="Crimson Circuit">
+              </label>
+              <label>Blue team
+                <input id="blueNameInput" type="text" value="Azure Alloy">
+              </label>
+            </div>
+            <div class="button-row">
+              <button id="applyNamesBtn" type="button">Apply Settings</button>
+              <button id="resetBtn" type="button">Reset Match</button>
+              <button id="endBtn" type="button">End Now</button>
+            </div>
+          </section>
+
+          <section class="admin-section">
+            <h3>Manual Score</h3>
+            <div class="admin-grid">
+              <label>Red score
+                <input id="redScoreInput" type="number" min="0" value="0">
+              </label>
+              <label>Blue score
+                <input id="blueScoreInput" type="number" min="0" value="0">
+              </label>
+              <label>Red tower
+                <input id="redTowerInput" type="number" min="0" max="1000" value="1000">
+              </label>
+              <label>Blue tower
+                <input id="blueTowerInput" type="number" min="0" max="1000" value="1000">
+              </label>
+            </div>
+            <button id="applyScoreBtn" type="button">Apply Scoreboard</button>
+          </section>
+
+          <section class="admin-section">
+            <h3>ESP USB Serial Commands</h3>
+            <textarea id="serialExample" readonly rows="13">Website sends one JSON command per line over USB:
+{"type":"command","command":"MATCH_START"}
+{"type":"command","command":"MATCH_STOP"}
+{"type":"command","command":"MATCH_RESET"}
+{"type":"settime","sec":300}
+{"type":"score","team":"red","value":5}
+{"type":"tower","team":"blue","health":850}
+{"type":"unit","unit":"blue1","health":70,"state":"active"}
+{"type":"status_request"}
+
+ESP streams status JSON back every 500 ms:
+{"type":"status","matchRunning":false,"timeLeft":300,"teams":{}}
+
+Manual serial fallback also accepted:
+{"type":"hit","from":"red1","to":"blue2","damage":25}
+HIT,blue2,redTower,80
+RESET</textarea>
+          </section>
+        </section>
+
+        <section class="admin-card">
+          <div class="admin-head">
+            <div>
+              <span>Robots</span>
+              <h2>Health Control</h2>
+            </div>
+          </div>
+          <div id="botAdminGrid" class="bot-admin-grid"></div>
+          <button id="applyScoreBtn2" type="button">Apply Bot Health</button>
+
+          <section class="admin-section">
+            <h3>Live Team Health</h3>
+            <div class="team-health-strip">
+              <article>
+                <span>Red Average</span>
+                <strong id="redAdminAverage">100%</strong>
+              </article>
+              <article>
+                <span>Blue Average</span>
+                <strong id="blueAdminAverage">100%</strong>
+              </article>
+            </div>
+          </section>
+
+          <section class="admin-section">
+            <h3>Live Unit Health</h3>
+            <div id="adminLiveUnits" class="live-unit-grid"></div>
+          </section>
+
+          <section class="admin-section">
+            <h3>Test Hit</h3>
+            <div class="admin-grid">
+              <label>Attacker
+                <select id="attackerInput">
+                  <option value="red1">Bot 1</option>
+                  <option value="red2">Bot 2</option>
+                  <option value="blue1">Bot 3</option>
+                  <option value="blue2">Bot 4</option>
+                </select>
+              </label>
+              <label>Target
+                <select id="targetInput">
+                  <option value="blue1">Bot 1</option>
+                  <option value="blue2">Bot 2</option>
+                  <option value="blueTower">Tower A</option>
+                  <option value="red1">Bot 3</option>
+                  <option value="red2">Bot 4</option>
+                  <option value="redTower">Tower B</option>
+                </select>
+              </label>
+              <label>Damage
+                <input id="damageInput" type="number" min="1" max="1000" value="25">
+              </label>
+            </div>
+            <button id="applyHitBtn" type="button">Apply Hit</button>
+          </section>
+
+          <section class="admin-section">
+            <h3>Impact Feed</h3>
+            <div class="hit-feed admin-feed" aria-label="Recent hits">
+              <strong id="lastHit">No hits yet</strong>
+              <ul id="hitFeed"></ul>
+            </div>
+          </section>
+
+          <section class="admin-section">
+            <h3>Raw Status JSON</h3>
+            <pre id="rawStatusJson" class="raw-json">{}</pre>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
